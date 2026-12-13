@@ -67,8 +67,27 @@ const ogImageURL = new URL(image, Astro.site);
 	<body
 		class="bg-mist text-ink transition-colors duration-150 ease-in-out dark:bg-charcoal dark:text-chalk"
 	>
+		<!--
+			Name and tagline sit in normal page flow (they scroll away) and above
+			the header's z-index, so they never pass through the blur. Only the
+			page content scrolls under it.
+		-->
+		<div class="absolute top-0 left-0 z-20 p-4 md:p-6 lg:p-8">
+			<a
+				href="/"
+				class="font-handwriting text-2xl text-evening dark:text-sunset"
+				>John Choque</a
+			>
+			<p class="text-muted dark:text-muted-dark">
+				Building meaningful tech
+			</p>
+		</div>
+		<!--
+			Fixed bar holding the nav and the blur. Explicit height keeps the blur
+			band the same size it had when the name lived inside it.
+		-->
 		<header
-			class="fixed inset-x-0 top-0 z-10 flex max-w-4xl items-start justify-between p-4 md:p-6 lg:p-8"
+			class="fixed inset-x-0 top-0 z-10 flex h-22 max-w-4xl items-start justify-end p-4 md:h-26 md:p-6 lg:h-30 lg:p-8"
 		>
 			<div class="nav-blur" aria-hidden="true">
 				<div></div>
@@ -79,16 +98,6 @@ const ogImageURL = new URL(image, Astro.site);
 				<div></div>
 				<div></div>
 				<div></div>
-			</div>
-			<div class="relative">
-				<a
-					href="/"
-					class="font-handwriting text-2xl text-evening dark:text-sunset"
-					>John Choque</a
-				>
-				<p class="text-muted dark:text-muted-dark">
-					Building meaningful tech
-				</p>
 			</div>
 			<nav class="relative flex flex-col items-end gap-1">
 				<!-- <a

@@ -11,10 +11,49 @@ const places: { href: string; name: string; text: string; more?: string }[] = [
 		text: "all the things I created along the years.",
 	},
 	{
+		href: "/garden/",
+		name: "The garden",
+		text: "essays and notes, published as they grow.",
+	},
+	{
 		href: "/feed/",
 		name: "The feed",
 		text: "what I have been thinking about lately.",
 	},
+];
+
+// What I'm reading, inspired by and using. Only the first item shows; the
+// rest open up when clicked. `detail` is optional.
+const shelf: { label: string; items: { name: string; detail?: string }[] }[] = [
+	{
+		label: "Reading",
+		items: [
+			{ name: "Red Rising", detail: "Pierce Brown" },
+			{ name: "The Making of a Manager", detail: "Julie Zhuo" },
+			{
+				name: "AI Engineering: Building Applications with Foundation Models",
+				detail: "Chip Huyen",
+			},
+		],
+	},
+	{
+		label: "Inspired by",
+		items: [
+			{ name: "Defects", detail: "Where did I go wrong?" },
+			{ name: "Starset", detail: "Brave New World" },
+			{ name: "Trivium", detail: "Fall Into Your Hands" },
+			{ name: "Killswitch Engage", detail: "A Tribute to the Fallen" },
+			{ name: "Three Days Grace", detail: "In Waves" },
+			{ name: "Sleep Theory", detail: "It's Over" },
+			{ name: "President", detail: "Mercy" },
+			{ name: "In Flames", detail: "A Dialogue in B Flat Minor" },
+			{ name: "Like a Storm", detail: "Black Rain Hurricane" },
+			{ name: "Dead by April", detail: "Break My Fall" },
+			{ name: "Juanes", detail: "Una Noche Contigo" },
+			{ name: "Sick Puppies", detail: "Here With You" },
+			{ name: "Los Kjarkas", detail: "Ukhamampi Munataxa" },
+		],
+	}
 ];
 ---
 
@@ -80,4 +119,92 @@ const places: { href: string; name: string; text: string; more?: string }[] = [
 			}
 		</ul>
 	</section>
+
+	<section class="mt-10">
+		<h2 class="mb-4 font-sans text-base">Lately I have been:</h2>
+		<ul class="list-none space-y-3 text-muted dark:text-muted-dark">
+			{
+				shelf.map(({ label, items: [first, ...rest] }) => (
+					<li class="flex gap-3">
+						<svg
+							class="mt-[0.4em] size-3 shrink-0"
+							viewBox="0 0 12 12"
+							fill="currentColor"
+							aria-hidden="true"
+						>
+							<circle cx="3.4" cy="3" r="1.2" />
+							<circle cx="3.4" cy="9" r="1.2" />
+							<circle cx="8.6" cy="6" r="1.2" />
+						</svg>
+						<details class="group/details" data-shelf>
+							<summary
+								class:list={[
+									"group list-none [&::-webkit-details-marker]:hidden",
+									rest.length > 0 && "cursor-pointer",
+								]}
+							>
+								<span class="text-ink dark:text-white">{label}</span>:{" "}
+								{first.name}
+								{first.detail && <> · {first.detail}</>}
+								{rest.length > 0 && (
+									<>
+										{/* Small like the feed toggle, coloured like the links above. */}
+										<span class="link ml-1 text-xs group-open/details:hidden">
+											Show {rest.length} more
+										</span>
+										<span class="link ml-1 hidden text-xs group-open/details:inline">
+											Show less
+										</span>
+									</>
+								)}
+							</summary>
+							{rest.length > 0 && (
+								// The list's top padding sits inside this wrapper so the
+								// grid row can shrink all the way to zero.
+								<div class="min-h-0 overflow-hidden">
+									<ul class="list-none space-y-1 pt-2">
+										{rest.map(({ name, detail }) => (
+											<li>
+												{name}
+												{detail && <> · {detail}</>}
+											</li>
+										))}
+									</ul>
+								</div>
+							)}
+						</details>
+					</li>
+				))
+			}
+		</ul>
+	</section>
 </Layout>
+
+<style>
+	/*
+	 * Slide the rest of a shelf list open and closed, like long feed posts.
+	 * A grid row transitions from 0fr to 1fr, which every browser can
+	 * animate, unlike height to auto.
+	 */
+	details[data-shelf]::details-content {
+		display: grid;
+		grid-template-rows: 0fr;
+		opacity: 0;
+		overflow: hidden;
+		transition:
+			grid-template-rows 0.4s ease,
+			opacity 0.4s ease,
+			content-visibility 0.4s allow-discrete;
+	}
+
+	details[data-shelf][open]::details-content {
+		grid-template-rows: 1fr;
+		opacity: 1;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		details[data-shelf]::details-content {
+			transition: none;
+		}
+	}
+</style>

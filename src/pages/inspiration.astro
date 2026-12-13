@@ -1,0 +1,93 @@
+---
+import Layout from "../layouts/Layout.astro";
+
+// `track` is optional.
+const bands = [
+	{
+		name: "Starset",
+		track: "Brave New World",
+	},
+	{
+		name: "Trivium",
+		track: "Fall Into Your Hands",
+	},
+	{
+		name: "Killswitch Engage",
+		track: "A Tribute to the Fallen",
+	},
+	{
+		name: "Defects",
+		track: "Where did I go wrong?",
+	},
+	{
+		name: "Three Days Grace",
+		track: "In Waves",
+	},
+	{
+		name: "Sleep Theory",
+		track: "It's Over",
+	},
+	{
+		name: "President",
+		track: "Mercy",
+	},
+	{
+		name: "In Flames",
+		track: "A Dialogue in B Flat Minor",
+	},
+	{
+		name: "Like a Storm",
+		track: "Black Rain Hurricane",
+	},
+	{
+		name: "Dead by April",
+		track: "Break My Fall",
+	},
+	{
+		name: "Juanes",
+		track: "Una Noche Contigo",
+	},
+	{
+		name: "Sick Puppies",
+		track: "Here With You",
+	},
+];
+---
+
+<Layout
+	title="Inspiration"
+	description="Bands and artists that shape how I think and build."
+>
+	<h1 class="mb-2">Inspiration</h1>
+	<section class="post-content mb-10">
+		<p>
+			The music that keeps me going. Not a list of favourites, but the
+			bands that shaped how I think, work and make things.
+		</p>
+	</section>
+
+	<ul class="list-none">
+		{
+			bands.map(({ name, track }) => (
+				<li class="py-2">
+					<a
+						href={`https://open.spotify.com/search/${encodeURIComponent(name)}`}
+						target="_blank"
+						rel="noopener noreferrer"
+						data-external-icon
+						class="group"
+					>
+						<span class="link external-icon font-serif text-lg">
+							{name}
+						</span>
+					</a>
+					{track && (
+						<span class="text-sm text-muted dark:text-muted-dark">
+							· Start with “{track}”
+						</span>
+					)}
+				</li>
+			))
+		}
+	</ul>
+</Layout>
