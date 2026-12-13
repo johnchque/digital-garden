@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from "astro:content";
 import Layout from "../../layouts/Layout.astro";
+import BackLink from "../../components/BackLink.astro";
 import { formatPostDate } from "../../lib/feed";
 import { ogImageUrl } from "../../lib/imagekit";
 
@@ -27,11 +28,17 @@ const date = formatPostDate(post.data.date, post.data.monthOnly);
 		: `A post from my feed, ${date}.`}
 	image={ogImage}
 >
-	<p class="mb-3 text-sm text-muted tabular-nums dark:text-muted-dark">
-		<a href="/feed/" class="hover:text-evening dark:hover:text-sunset">Feed</a>{" "}
-		· {date}
+	<BackLink href="/feed/" label="Feed" />
+	{post.data.title && <h1 class="mb-3">{post.data.title}</h1>}
+	{/* A short post has no title: its text follows the date straight away. */}
+	<p
+		class:list={[
+			post.data.title ? "mb-16" : "mb-3",
+			"text-sm text-muted tabular-nums dark:text-muted-dark",
+		]}
+	>
+		{date}
 	</p>
-	{post.data.title && <h1 class="mb-16">{post.data.title}</h1>}
 	<div class="post-content">
 		<Content />
 	</div>

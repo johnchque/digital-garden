@@ -1,10 +1,12 @@
 ---
-import { getCollection, render } from "astro:content";
+import { render } from "astro:content";
+import { formatDate, getPublished } from "../../lib/garden";
 import Layout from "../../layouts/Layout.astro";
-import GardenMeta from "../../components/GardenMeta.astro";
+import BackLink from "../../components/BackLink.astro";
+import StatusBadge from "../../components/StatusBadge.astro";
 
 export async function getStaticPaths() {
-	const notes = await getCollection("notes");
+	const notes = await getPublished("notes");
 	return notes.map((note) => ({
 		params: { slug: note.id },
 		props: { note },
@@ -20,11 +22,14 @@ const { Content } = await render(note);
 	description={note.data.description ??
 		`A note: ${note.data.title}.`}
 >
-	<GardenMeta
-		status={note.data.status}
-		updatedAt={note.data.updatedAt}
-	/>
-	<h1 class="mb-16">{note.data.title}</h1>
+	<BackLink href="/garden/" label="Garden">
+		<span aria-hidden="true">·</span>
+		<StatusBadge status={note.data.status} />
+	</BackLink>
+	<h1 class="mb-3">{note.data.title}</h1>
+	<p class="mb-16 text-sm text-muted dark:text-muted-dark">
+		Tended {formatDate(note.data.updatedAt)}
+	</p>
 	<div class="post-content">
 		<Content />
 	</div>

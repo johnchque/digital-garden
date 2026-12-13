@@ -163,3 +163,138 @@
         color: color-mix(in oklab, var(--color-sunset) 65%, white);
     }
 }
+/*
+ * Sidenotes (from rehype-sidenotes). On wide screens each footnote sits in
+ * the margin right of the text, beside the line that cites it: the same
+ * 15rem rail, flush with the header's right edge, that the garden's
+ * "Lately in the garden" log uses. The footnote list at the end of the post
+ * is then hidden. Below that width there's no margin to put them in, so
+ * the sidenotes are hidden and the list at the end is shown instead.
+ */
+@layer base {
+    .post-content sup:has([data-footnote-ref]) {
+        line-height: 0;
+        font-size: 0.75em;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .post-content [data-footnote-ref] {
+        color: var(--color-evening);
+        text-decoration: none;
+        padding-inline: 0.1em;
+    }
+
+    html.dark .post-content [data-footnote-ref] {
+        color: var(--color-sunset);
+    }
+
+    .sidenote {
+        display: none;
+    }
+
+    /* The list at the end, for narrow screens. */
+    .post-content [data-footnotes] {
+        margin-block-start: 3rem;
+        padding-block-start: 1rem;
+        border-block-start: 1px solid color-mix(in oklab, currentColor 15%, transparent);
+        font-size: 0.875rem;
+    }
+
+    .post-content [data-footnotes] h2 {
+        margin-block-end: 0.75rem;
+        font-family: var(--font-handwriting);
+        font-size: 1.5rem;
+        line-height: 1;
+        color: var(--color-evening);
+    }
+
+    html.dark .post-content [data-footnotes] h2 {
+        color: var(--color-sunset);
+    }
+
+    .post-content [data-footnotes] ol {
+        list-style: decimal;
+        padding-inline-start: 1.25rem;
+    }
+
+    .post-content [data-footnotes] li + li {
+        margin-block-start: 0.5rem;
+    }
+
+    .post-content [data-footnotes] li::marker {
+        color: var(--color-muted);
+        font-variant-numeric: tabular-nums;
+    }
+
+    html.dark .post-content [data-footnotes] li::marker {
+        color: var(--color-muted-dark);
+    }
+
+    .post-content [data-footnote-backref] {
+        margin-inline-start: 0.25em;
+        color: var(--color-evening);
+        text-decoration: none;
+    }
+
+    html.dark .post-content [data-footnote-backref] {
+        color: var(--color-sunset);
+    }
+
+    @media (min-width: 64rem) {
+        /*
+         * Out of the 32rem text column, past a 5rem gap, into a 15rem rail
+         * ending at the header's right edge (min(56rem, 100vw) - 4rem from
+         * the column's left edge).
+         */
+        .sidenote {
+            display: block;
+            float: right;
+            clear: right;
+            position: relative;
+            width: 15rem;
+            margin-inline-end: calc(-1 * (min(56rem, 100vw) - 4rem - 100%));
+            margin-block-end: 1rem;
+            font-size: 0.8125rem;
+            line-height: 1.45;
+            color: var(--color-muted);
+        }
+
+        /* Floats are sized against the paragraph, so pin the rail to it. */
+        .post-content p:has(> .sidenote),
+        .post-content li:has(> .sidenote) {
+            position: relative;
+        }
+
+        html.dark .sidenote {
+            color: var(--color-muted-dark);
+        }
+
+        .sidenote-number {
+            position: absolute;
+            right: calc(100% + 0.5rem);
+            color: var(--color-evening);
+            font-variant-numeric: tabular-nums;
+        }
+
+        html.dark .sidenote-number {
+            color: var(--color-sunset);
+        }
+
+        .sidenote-paragraph {
+            display: block;
+        }
+
+        .sidenote-paragraph + .sidenote-paragraph {
+            margin-block-start: 0.5em;
+        }
+
+        .post-content [data-footnotes] {
+            display: none;
+        }
+
+        /* A wide photo or video never runs into a note beside it. */
+        .post-content .wide {
+            clear: right;
+        }
+    }
+}

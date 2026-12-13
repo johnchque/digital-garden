@@ -1,6 +1,7 @@
 ---
 import { render } from "astro:content";
 import Layout from "../../layouts/Layout.astro";
+import BackLink from "../../components/BackLink.astro";
 import { formatType, getProjects, hasPage } from "../../lib/workbench";
 import { ogImageUrl } from "../../lib/imagekit";
 
@@ -27,21 +28,7 @@ const facts = [
 ---
 
 <Layout title={title} description={description} image={ogImage}>
-	<a
-		href="/workbench/"
-		class="group relative mb-6 inline-block text-sm text-muted hover:text-evening dark:text-muted-dark dark:hover:text-sunset"
-	>
-		{/* On hover the label slides right and the arrow fades in where it was. */}
-		<span
-			aria-hidden="true"
-			class="absolute left-0 -translate-x-1 opacity-0 transition duration-200 ease-out group-hover:translate-x-0 group-hover:opacity-100 motion-reduce:transition-none"
-			>←</span
-		>
-		<span
-			class="inline-block transition-transform duration-200 ease-out group-hover:translate-x-4 motion-reduce:transition-none"
-			>Workbench</span
-		>
-	</a>
+	<BackLink href="/workbench/" label="Workbench" />
 	<h1 class="mb-3">{title}</h1>
 	<p class="mb-8 text-muted dark:text-muted-dark">{description}</p>
 	{/* Label and value side by side, one fact per row, like a film's credits. */}

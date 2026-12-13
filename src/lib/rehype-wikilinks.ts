@@ -1,4 +1,4 @@
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { visit, SKIP } from "unist-util-visit";
 import type { Root, Element, ElementContent, Text } from "hast";
 
@@ -16,6 +16,12 @@ function slugify(name: string): string {
 		.replace(/\s/g, "-");
 }
 
+// Whether a file's frontmatter has `draft: true`.
+function isDraft(path: string): boolean {
+	const frontmatter = readFileSync(path, "utf8").match(/^---\n([\s\S]*?)\n---/);
+	return !!frontmatter && /^draft:\s*true\s*$/m.test(frontmatter[1]);
+}
+
 // Filename (lowercased, no .md) → URL. Read fresh for every Markdown file so
 // a note created while the dev server runs can be linked right away.
 function readTargets(): Map<string, string> {
@@ -29,6 +35,8 @@ function readTargets(): Map<string, string> {
 		}
 		for (const file of files) {
 			if (!file.endsWith(".md")) continue;
+			// Drafts aren't built, so a link to one stays plain text.
+			if (!import.meta.env.DEV && isDraft(`./src/content/${collection}/${file}`)) continue;
 			const name = file.slice(0, -".md".length);
 			targets.set(name.toLowerCase(), `/${collection}/${slugify(name)}/`);
 		}

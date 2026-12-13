@@ -22,6 +22,15 @@ const places: { href: string; name: string; text: string; more?: string }[] = [
 	},
 ];
 
+// Contact links at the bottom of the page. One without an href is left
+// out, so it can be filled in later without showing a broken link.
+const contact: { label: string; href: string }[] = [
+	{ label: "Email", href: "" },
+	{ label: "LinkedIn", href: "" },
+	{ label: "GitHub", href: "https://github.com/johnchque" },
+	{ label: "CV", href: "" },
+].filter(({ href }) => href);
+
 // What I'm reading, inspired by and using. Only the first item shows; the
 // rest open up when clicked. `detail` is optional.
 const shelf: { label: string; items: { name: string; detail?: string }[] }[] = [
@@ -178,6 +187,27 @@ const shelf: { label: string; items: { name: string; detail?: string }[] }[] = [
 			}
 		</ul>
 	</section>
+
+	<footer class="mt-16 text-muted dark:text-muted-dark">
+		<ul class="flex list-none flex-wrap gap-x-5 gap-y-1">
+			{
+				contact.map(({ label, href }) => (
+					<li>
+						<a
+							href={href}
+							{...(href.startsWith("http") && {
+								target: "_blank",
+								rel: "noopener noreferrer",
+							})}
+							class="link"
+						>
+							{label}
+						</a>
+					</li>
+				))
+			}
+		</ul>
+	</footer>
 </Layout>
 
 <style>

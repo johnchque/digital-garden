@@ -15,6 +15,14 @@ export function formatMonth(date: Date): string {
 	return `${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
 }
 
+// Essays or notes that are live: everything in dev, no drafts in a build.
+export async function getPublished(collection: "essays" | "notes") {
+	return getCollection(
+		collection,
+		({ data }) => import.meta.env.DEV || !data.draft,
+	);
+}
+
 export type GardenType = "essay" | "note";
 
 export interface GardenEntry {
@@ -31,8 +39,8 @@ export interface GardenEntry {
 
 export async function getGardenEntries(): Promise<GardenEntry[]> {
 	const [essays, notes] = await Promise.all([
-		getCollection("essays"),
-		getCollection("notes"),
+		getPublished("essays"),
+		getPublished("notes"),
 	]);
 
 	const toEntries = (

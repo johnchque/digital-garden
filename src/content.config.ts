@@ -36,6 +36,8 @@ const gardenSchema = z.object({
 	pinned: z.boolean().default(false),
 	// An ImageKit URL for the essay's thumbnail in the garden list.
 	image: z.string().optional(),
+	// Built in dev only, so it can be read on the site before it's ready.
+	draft: z.boolean().default(false),
 });
 
 const essays = defineCollection({

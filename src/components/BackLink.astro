@@ -1,0 +1,32 @@
+---
+// The way back from an inner page to its section, above the title. On
+// hover the line slides right and the arrow fades in where it was.
+//
+// Anything passed in (e.g. "· Seedling") follows the label on the same
+// line and slides with it, but only the label is the link.
+interface Props {
+	href: string;
+	label: string;
+}
+
+const { href, label } = Astro.props;
+---
+
+<div
+	class="group/back relative mb-6 text-sm text-muted dark:text-muted-dark"
+>
+	<span
+		aria-hidden="true"
+		class="absolute left-0 -translate-x-1 opacity-0 transition duration-200 ease-out group-has-[a:hover]/back:translate-x-0 group-has-[a:hover]/back:text-evening group-has-[a:hover]/back:opacity-100 motion-reduce:transition-none dark:group-has-[a:hover]/back:text-sunset"
+	>
+		←
+	</span>
+	<div
+		class="flex flex-wrap items-center gap-x-2 gap-y-1 transition-transform duration-200 ease-out group-has-[a:hover]/back:translate-x-4 motion-reduce:transition-none"
+	>
+		<a href={href} class="hover:text-evening dark:hover:text-sunset">
+			{label}
+		</a>
+		<slot />
+	</div>
+</div>

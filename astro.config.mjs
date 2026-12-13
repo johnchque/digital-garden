@@ -7,6 +7,7 @@ import { unified } from '@astrojs/markdown-remark';
 import { rehypePhotos } from './src/lib/rehype-photos.ts';
 import { rehypeVideos } from './src/lib/rehype-videos.ts';
 import { rehypeWikilinks } from './src/lib/rehype-wikilinks.ts';
+import { rehypeSidenotes } from './src/lib/rehype-sidenotes.ts';
 
 // https://astro.build/config
 export default defineConfig({
@@ -19,14 +20,17 @@ export default defineConfig({
     '/albums/copenhagen-2024': '/feed/copenhagen-2024',
     '/reflections': '/feed',
     '/reflections/to-write-again': '/feed/to-write-again',
-    '/essays/2019-08-17-a-blurry-past': '/feed/2021-07-11-a-blurry-past'
+    '/essays/2019-08-17-a-blurry-past': '/feed/2021-07-11-a-blurry-past',
+    // Essays and notes are listed together in the garden.
+    '/essays': '/garden',
+    '/notes': '/garden'
   },
   markdown: {
     // Astro 7 defaults to the native Sätteri processor; staying on the
     // classic unified/remark/rehype pipeline here since rehype-photos.ts
     // and rehype-videos.ts do non-trivial AST work (paragraph->figure rewriting) and Sätteri's
     // own plugin API/porting docs are still new.
-    processor: unified({ rehypePlugins: [rehypeWikilinks, rehypePhotos, rehypeVideos] })
+    processor: unified({ rehypePlugins: [rehypeWikilinks, rehypeSidenotes, rehypePhotos, rehypeVideos] })
   },
   vite: {
     plugins: [tailwindcss()]
