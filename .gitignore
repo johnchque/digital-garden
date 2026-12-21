@@ -22,3 +22,6 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# obsidian per-device UI state
+src/content/.obsidian/workspace.json
