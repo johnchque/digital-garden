@@ -5,14 +5,19 @@ building this site, and *why* — including the dead ends, so nobody
 (including future-me) re-litigates or blindly re-attempts something that was
 already tried and rejected. Ordered roughly by topic, not chronologically.
 
-## Photos & albums
+## Photos & the feed
 
-### Content model: story-driven albums, not photo grids
+### Content model: story-driven posts, not photo grids
 
-Albums are Markdown files in `src/content/albums/*.md`. Frontmatter is just
-`{ title, date }` — no photo list in frontmatter. Photos live **in the body
-text**, embedded with standard Markdown image syntax, wherever they belong in
-the story:
+Photo albums started as their own collection (`src/content/albums/`) with
+separate `/photos` and `/albums/[slug]` pages. They have since been folded,
+together with short posts and reflections, into a single **feed**
+(`src/content/feed/*.md`, served at `/feed`); the old URLs redirect there
+(see `redirects` in `astro.config.mjs`). A feed post with photos in its body
+is an album; one without is a text post. Frontmatter is just
+`{ title?, note?, date }` — no photo list in frontmatter. Photos live **in
+the body text**, embedded with standard Markdown image syntax, wherever they
+belong in the story:
 
 ```markdown
 We landed in the evening and the city was already lit up for winter.
@@ -23,11 +28,11 @@ The next morning we walked along the water...
 ```
 
 This was a deliberate move away from "one flat list of photos after an intro
-paragraph" (the format most photo/social apps force on you) toward albums
+paragraph" (the format most photo/social apps force on you) toward posts
 that read like an actual story — paragraphs interleaved with photos whatever
 order they belong in.
 
-**Why plain Markdown, not MDX/components:** albums must stay comfortably
+**Why plain Markdown, not MDX/components:** content must stay comfortably
 editable in **Obsidian** (a plain-Markdown, local-first note app). MDX/JSX
 component syntax (`<PhotoCard ... />`) in the body would render as
 broken-looking literal text in Obsidian. Plain `![]()` syntax previews
@@ -49,7 +54,7 @@ when it fires.
 ### `src/lib/rehype-photos.ts`
 
 A rehype plugin, registered in `astro.config.mjs`, that runs on every
-album's markdown during the build. For each image (found by looking for a
+Markdown file during the build. For each image (found by looking for a
 `<p>` that wraps exactly one `<img>` — the standard shape CommonMark
 produces for a stand-alone `![]()`), it:
 
@@ -63,17 +68,18 @@ produces for a stand-alone `![]()`), it:
    upgraded `<img>` and a `<figcaption>` from the title, if present. The
    first image in the document gets `loading="eager"`/`fetchpriority="high"`.
 4. Records every photo's `{ path, alt, caption, width, height }` and writes
-   the list to `file.data.astro.frontmatter.photos` — this is how
-   `/photos.astro` gets a flat, chronological list of every photo across
-   every album without a separate frontmatter array. It's exposed via
-   Astro's `render(entry)` as `remarkPluginFrontmatter.photos`.
+   the list to `file.data.astro.frontmatter.photos` — this is how the feed
+   knows which posts are albums and shows their photos as a carousel,
+   without a separate frontmatter array. It's exposed via Astro's
+   `render(entry)` as `remarkPluginFrontmatter.photos` (read in
+   `src/lib/feed.ts`).
 
 **Known gap, found while testing:** if a photo's dimensions are missing, the
 plugin's error *does* throw with a clear message, but Astro's content layer
 catches it per-entry — the build still exits `0` and reports success, and
-that album's page silently renders **completely empty** (not just the one
+that post's page silently renders **completely empty** (not just the one
 broken photo — the whole page). There's no CI-visible failure. Worth adding
-a stronger guardrail (a script that calls `render()` on every album and
+a stronger guardrail (a script that calls `render()` on every post and
 exits non-zero on error) if this becomes a real risk; not done yet.
 
 **Why `hastscript` instead of hand-written hast objects:** the original
@@ -88,14 +94,16 @@ nothing.)
 ### Legacy `unified()` pipeline, not Sätteri
 
 Astro 7 replaced its default Markdown engine with a new native Rust
-processor called **Sätteri**. `rehype-photos.ts` is registered the
-*legacy* way, on purpose:
+processor called **Sätteri**. The site's rehype plugins (wikilinks,
+sidenotes, photos, videos) are registered the *legacy* way, on purpose:
 
 ```js
 import { unified } from '@astrojs/markdown-remark';
 // ...
 markdown: {
-  processor: unified({ rehypePlugins: [rehypePhotos] })
+  processor: unified({
+    rehypePlugins: [rehypeWikilinks, rehypeSidenotes, rehypePhotos, rehypeVideos]
+  })
 }
 ```
 
@@ -107,8 +115,8 @@ Investigated migrating to Sätteri's native plugin API and decided
 - But there is **no documented way to get a Sätteri plugin's exported data
   (`ctx.data` / `result.data`) into Astro's `remarkPluginFrontmatter`** —
   confirmed by reading Sätteri's own Plugin API reference directly, not
-  guessed. That side-channel is exactly what `/photos.astro`'s flat stream
-  depends on. Migrating today would mean inventing a replacement mechanism
+  guessed. That side-channel is exactly what the feed's photo carousels
+  depend on. Migrating today would mean inventing a replacement mechanism
   (likely a second raw-markdown parse), which is *more* complexity, not
   less, for a processor that's brand-new (2026) and still thin on docs.
 - Revisit this if/when Astro documents a bridge from Sätteri plugin data to
@@ -143,16 +151,21 @@ and used with `astro:assets`' `<Image>`, not referenced by a raw
 plain `<img>`/`<link>` tags referencing `public/` directly (like the
 favicon) are unaffected either way.
 
-### `/photos` vs `/albums/[slug]`
+### `/feed` and `/feed/[slug]`
 
-- **`/photos.astro`** — flat, reverse-chronological stream of every photo
-  across every album. Built by calling `render(album)` for each album,
-  reading `remarkPluginFrontmatter.photos`, flattening, sorting by album
-  date, and rendering through `PhotoCard.astro`.
-- **`/albums/[slug].astro`** — just renders `<Content />`; the story and
-  photos appear in whatever order the author wrote them. The OG-image for
-  the album page is the first photo, read the same way
-  (`remarkPluginFrontmatter.photos?.[0]`).
+*History:* this used to be two pages — `/photos` (a flat stream of every
+photo across every album) and `/albums/[slug]` (one album's story). Both
+were folded into the feed, and their URLs now redirect to it.
+
+- **`/feed`** — one reverse-chronological stream of every post. Built in
+  `src/lib/feed.ts` by calling `render(entry)` for each post and reading
+  `remarkPluginFrontmatter.photos`: posts with photos show them as a
+  carousel, and a short post without a title is shown whole, like a tweet.
+  A `date` can be a full day or just a month (`2024-11`) for posts that
+  shouldn't be pinned to an exact day.
+- **`/feed/[slug]`** — just renders `<Content />`; the story and photos
+  appear in whatever order the author wrote them. The OG image is the
+  post's first photo, read the same way (`remarkPluginFrontmatter.photos`).
 - **`PhotoCard.astro`** and **`src/lib/imagekit.ts`** are the only two
   places that call `@imagekit/javascript` directly; `rehype-photos.ts`
   duplicates the responsive-image logic (same function, same breakpoints)
@@ -160,44 +173,60 @@ favicon) are unaffected either way.
   different rendering pipelines. Keep both in sync by hand if the visual
   design changes.
 
-## Essays & explorations
+## The garden: essays & notes
 
-Two more content collections alongside `albums`, same plain-Markdown,
-Obsidian-editable model. Both share a `gardenSchema` in
+Two content collections, same plain-Markdown, Obsidian-editable model,
+listed together on one page, `/garden` (the old `/essays` and `/notes`
+index URLs redirect there). Both share a `gardenSchema` in
 `src/content.config.ts`:
 
 ```ts
 {
   title: string,
-  date: coerce.date(),
-  updated: coerce.date().optional(),
+  createdAt: coerce.date(),
+  updatedAt: coerce.date(),
   status: enum(["seedling", "budding", "evergreen"]).default("seedling"),
   description: string.optional(),
+  pinned: boolean.default(false),   // shown above the list as top of mind
+  image: string.optional(),         // ImageKit thumbnail for the list
+  draft: boolean.default(false),    // built in dev only
 }
 ```
 
-- **Essays** (`src/content/essays/`, `/essays/`) — opinion/belief writing:
-  "what I think about X."
-- **Explorations** (`src/content/explorations/`, `/explorations/`) —
-  learning writeups: a comprehensive dig into one topic while still
-  learning it. Named "Explorations" rather than "Deep Dives" — softer,
-  fits the digital-garden framing better ("still exploring this") than a
-  term that implies a finished report.
+- **Essays** (`src/content/essays/`, `/essays/[slug]`) — opinion/belief
+  writing: "what I think about X."
+- **Notes** (`src/content/notes/`, `/notes/[slug]`) — learning writeups:
+  a dig into one topic while still learning it. *History:* this collection
+  was first called "Explorations".
 - **`status`** is the digital-garden growth-stage convention (seedling →
-  budding → evergreen), rendered via `StatusBadge.astro` on both the list
-  and detail pages. The point: these are meant to be published
+  budding → evergreen), rendered via `StatusBadge.astro` in the garden list
+  and on each entry's page. The point: these are meant to be published
   **unfinished** and rewritten in place, not held back until "done" — the
   badge sets that expectation for readers instead of hiding it.
-- Both collections' directories are currently empty (no content written
-  yet); `astro build` handles an empty `glob()` collection fine (warns,
-  doesn't error) — confirmed directly, not assumed.
-- Pages mirror the `albums` structure exactly (`index.astro` listing
-  sorted by `date` descending, `[slug].astro` rendering `<Content />`) —
-  no photo-embedding logic needed here, but `rehype-photos.ts` still runs
-  against their Markdown too since it's registered globally in
-  `astro.config.mjs`, not scoped to `albums`. An image embedded in an
-  essay/exploration would go through the same `?width=&height=` pipeline
-  as an album photo.
+- **Drafts** are built only by the dev server, so a post can be read on
+  the site before it's ready. A wikilink to a draft stays plain text.
+- `astro build` handles an empty `glob()` collection fine (warns, doesn't
+  error) — confirmed directly, not assumed.
+- `rehype-photos.ts` runs against their Markdown too, since it's
+  registered globally in `astro.config.mjs`. An image embedded in an essay
+  or note goes through the same `?width=&height=` pipeline as a feed photo.
+
+## Writing in Obsidian: wikilinks, sidenotes, videos
+
+`src/content/` doubles as an Obsidian vault, so three more rehype plugins
+keep the same Markdown working in both places:
+
+- **`rehype-wikilinks.ts`** — `[[note-name]]` and `[[note-name|text]]`
+  become links to the right page (essays, notes, feed or workbench). The
+  filename → URL map is read fresh for every file, so a note created while
+  the dev server runs can be linked right away.
+- **`rehype-sidenotes.ts`** — GFM footnotes are copied next to their
+  reference as sidenotes. CSS shows them in the right margin on wide
+  screens and falls back to the normal footnote list on narrow ones.
+- **`rehype-videos.ts`** — a YouTube link or bare `.mp4`/`.webm` URL on its
+  own line becomes a player. YouTube shows a still with a play button and
+  only loads the real player on click. `#wide` on the URL makes it wider,
+  as it does for photos.
 
 ## TypeScript & tooling
 
@@ -245,16 +274,26 @@ respects `prefers-reduced-motion`.
 
 ### Header
 
-- `position: fixed`, full width on mobile, capped at `max-w-4xl` (wider
-  than `main`'s `max-w-2xl` reading column) and centered on desktop via
-  `mx-auto`.
-- Text color is `text-white` combined with `mix-blend-mode: difference` —
-  this makes the header text automatically render as the inverse of
-  whatever's directly behind it (dark backdrop → white text, light
-  backdrop → black text) without needing `dark:` conditional classes on the
-  header itself, since it may sit over content that scrolls underneath it.
-- `<main>` has extra top padding (`pt-28`/`pt-32`) to clear the fixed
-  header so scrolled content doesn't start hidden underneath it.
+- The name and tagline sit in normal page flow (they scroll away), above
+  the header's z-index. Only the nav and theme toggle live in the
+  `position: fixed` bar, capped at `max-w-4xl`.
+- **Progressive blur:** content scrolling under the bar passes through
+  eight stacked layers (`.nav-blur` in `Layout.astro`), each with a
+  doubling `backdrop-filter: blur()` and a `mask-image` band that slides
+  down 12.5% per layer. Together they ramp from a strong blur at the top to
+  none at the bottom, instead of the hard glass edge a single blur gives.
+  *History:* an earlier version used `text-white` with
+  `mix-blend-mode: difference` so the header text inverted over whatever
+  was behind it.
+- **Write `-webkit-backdrop-filter` before `backdrop-filter`, never
+  after.** The production CSS minifier treats the two as one property and
+  keeps only the last. With the prefixed line last, production shipped only
+  `-webkit-backdrop-filter`, which Chrome and Firefox ignore — the blur
+  worked in dev (unminified) and vanished on the live site. With the
+  standard line last, the minifier drops the prefix, which Safari 18+ no
+  longer needs.
+- `<main>` has extra top padding to clear the fixed header so content
+  doesn't start hidden underneath it.
 - The theme-toggle button's two SVG icons (Remixicon moon/sun) are laid out
   with `grid` + `place-items-center` with both icons sharing the same grid
   cell (`col-start-1 row-start-1`) — fixes a real visual misalignment that
@@ -280,11 +319,10 @@ since nothing else referenced it.
   `Layout.astro` props — previously every page hardcoded the Astro
   starter-template title ("Astro Basics"); fixed.
 - Default social-preview image is a plain generated black PNG
-  (`public/og-default.png`); album/photo pages override it with the
-  album's/photo's real ImageKit URL via `ogImageUrl()` in
-  `src/lib/imagekit.ts`.
+  (`public/og-default.png`); feed posts with photos override it with their
+  first photo's ImageKit URL via `ogImageUrl()` in `src/lib/imagekit.ts`.
 - Images: responsive `srcset` across `[640, 828, 1080, 1280]` breakpoints,
-  `sizes="(min-width: 42rem) 42rem, 100vw"` (matches `main`'s max-width),
+  `sizes="(min-width: 42rem) 42rem, 100vw"` (`56rem` for `#wide` photos),
   first image on a page gets `loading="eager"`/`fetchpriority="high"`
   (LCP), everything else `loading="lazy"`. All computed at build time —
   zero runtime cost, same ImageKit CDN edge-caching either way.
@@ -324,6 +362,6 @@ tested, and explicitly rejected by the user, not just discussed:
 - `typescript` pinned below latest (`5.9.3`, not `7.x`) until
   `@astrojs/check`/`@astrojs/language-server` support the new native
   compiler.
-- Header `<nav>` still has the `Photos`/`Albums` links commented out (no
-  visible nav to those pages, or to the new `/essays`/`/explorations`,
-  exists anywhere on the site right now) — flagged, not yet decided.
+- Header `<nav>` has its `Feed` link commented out, so the header has no
+  visible nav to `/feed`, `/garden` or `/workbench` — flagged, not yet
+  decided.
