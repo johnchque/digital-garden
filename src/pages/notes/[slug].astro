@@ -2,6 +2,7 @@
 import { render } from "astro:content";
 import { formatDate, getPublished } from "../../lib/garden";
 import Layout from "../../layouts/Layout.astro";
+import { ogImageUrl } from "../../lib/imagekit";
 import BackLink from "../../components/BackLink.astro";
 import StatusBadge from "../../components/StatusBadge.astro";
 
@@ -14,11 +15,16 @@ export async function getStaticPaths() {
 }
 
 const { note } = Astro.props;
-const { Content } = await render(note);
+const { Content, remarkPluginFrontmatter } = await render(note);
+
+// The share image: the note's first photo, else the site's default.
+const firstPhoto = remarkPluginFrontmatter.photos?.[0];
+const ogImage = firstPhoto ? ogImageUrl(firstPhoto.path) : undefined;
 ---
 
 <Layout
 	title={note.data.title}
+	image={ogImage}
 	description={note.data.description ??
 		`A note: ${note.data.title}.`}
 >

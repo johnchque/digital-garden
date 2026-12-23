@@ -2,6 +2,7 @@
 import { render } from "astro:content";
 import { formatDate, getPublished } from "../../lib/garden";
 import Layout from "../../layouts/Layout.astro";
+import { ogImageUrl } from "../../lib/imagekit";
 import BackLink from "../../components/BackLink.astro";
 import StatusBadge from "../../components/StatusBadge.astro";
 
@@ -14,11 +15,21 @@ export async function getStaticPaths() {
 }
 
 const { essay } = Astro.props;
-const { Content } = await render(essay);
+const { Content, remarkPluginFrontmatter } = await render(essay);
+
+// The share image: the essay's thumbnail, else its first photo, else the
+// site's default.
+const firstPhoto = remarkPluginFrontmatter.photos?.[0];
+const ogImage = essay.data.image
+	? ogImageUrl(essay.data.image)
+	: firstPhoto
+		? ogImageUrl(firstPhoto.path)
+		: undefined;
 ---
 
 <Layout
 	title={essay.data.title}
+	image={ogImage}
 	description={essay.data.description ?? `An essay: ${essay.data.title}.`}
 >
 	<BackLink href="/garden/" label="Garden">
