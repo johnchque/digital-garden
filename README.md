@@ -2,7 +2,7 @@
 
 My personal site and digital garden: essays, notes, a feed of short posts and photos, and a workbench of projects I've built.
 
-**Live site:** [johnchque-garden.netlify.app](https://johnchque-garden.netlify.app)
+**Live site:** [johnchque.com](https://johnchque.com)
 
 ![Astro](https://img.shields.io/badge/Astro-7-BC52EE?logo=astro&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)

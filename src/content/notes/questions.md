@@ -9,6 +9,11 @@ description: "Open questions I keep coming back to."
 Open questions I am trying to answer for myself.
 
 
+- When software is solved, hardware becomes the bottleneck
+	- What is efficient computing?
+	- What is the impact of finite physical resources in computing power?
+- Quantum cryptography
+
 - [[beyond-the-chat-interface|What comes after the chat interface?]]
 - [[a-brief-history-of-digital-extractivism|How did we normalise extractivism as a common practice for digital platforms?]]
 - What are the alternatives to digital extractivism?

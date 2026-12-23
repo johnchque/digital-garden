@@ -31,19 +31,32 @@ const contact: { label: string; href: string }[] = [
 	{ label: "CV", href: "" },
 ].filter(({ href }) => href);
 
-// What I'm reading, inspired by and using. Only the first item shows; the
-// rest open up when clicked. `detail` is optional.
-const shelf: { label: string; items: { name: string; detail?: string }[] }[] = [
+// What I'm reading, building, learning and inspired by. Only the first item
+// shows; the rest open up when clicked. `detail` and `href` are optional; an
+// item with an href links its name.
+const shelf: {
+	label: string;
+	items: { name: string; detail?: string; href?: string }[];
+}[] = [
 	{
 		label: "Reading",
 		items: [
-			{ name: "Red Rising", detail: "Pierce Brown" },
-			{ name: "The Making of a Manager", detail: "Julie Zhuo" },
+			{ name: "All Systems Red", detail: "Martha Wells" },
+		],
+	},
+	{
+		label: "Building",
+		items: [
 			{
-				name: "AI Engineering: Building Applications with Foundation Models",
-				detail: "Chip Huyen",
+				name: "Walnut",
+				detail: "an offline music player for Android",
+				href: "/workbench/walnut/",
 			},
 		],
+	},
+	{
+		label: "Learning",
+		items: [{ name: "Masking in darktable" }],
 	},
 	{
 		label: "Inspired by",
@@ -153,7 +166,13 @@ const shelf: { label: string; items: { name: string; detail?: string }[] }[] = [
 								]}
 							>
 								<span class="text-ink dark:text-white">{label}</span>:{" "}
-								{first.name}
+								{first.href ? (
+									<a href={first.href} class="link">
+										{first.name}
+									</a>
+								) : (
+									first.name
+								)}
 								{first.detail && <> · {first.detail}</>}
 								{rest.length > 0 && (
 									<>

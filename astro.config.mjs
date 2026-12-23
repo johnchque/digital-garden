@@ -8,6 +8,7 @@ import { rehypePhotos } from './src/lib/rehype-photos.ts';
 import { rehypeVideos } from './src/lib/rehype-videos.ts';
 import { rehypeWikilinks } from './src/lib/rehype-wikilinks.ts';
 import { rehypeSidenotes } from './src/lib/rehype-sidenotes.ts';
+import { rehypeLinks } from './src/lib/rehype-links.ts';
 
 // https://astro.build/config
 export default defineConfig({
@@ -30,7 +31,7 @@ export default defineConfig({
     // classic unified/remark/rehype pipeline here since rehype-photos.ts
     // and rehype-videos.ts do non-trivial AST work (paragraph->figure rewriting) and Sätteri's
     // own plugin API/porting docs are still new.
-    processor: unified({ rehypePlugins: [rehypeWikilinks, rehypeSidenotes, rehypePhotos, rehypeVideos] })
+    processor: unified({ rehypePlugins: [rehypeWikilinks, rehypeSidenotes, rehypePhotos, rehypeVideos, rehypeLinks] })
   },
   vite: {
     plugins: [tailwindcss()]
